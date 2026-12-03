@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Машины — общая касса</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Касса">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root,html[data-theme="light"]{--bg:#f6f6f3;--card:#fff;--tx:#1d1d1b;--mut:#6b6b66;--ctx:#1d1d1b;--cmut:#6b6b66;--ibg:#f6f6f3;--bd:#e2e2dc;--cbd:#e2e2dc;--ac:#1f6f5c;--btx:#fff;--neg:#b3382c;--gf:#2a8f55;--gt:#2a8f55;--rf:#c0392b;--rt:#c0392b}
+html[data-theme="dark"]{--bg:#161615;--card:#222221;--tx:#efefea;--mut:#9a9a93;--ctx:#efefea;--cmut:#9a9a93;--ibg:#161615;--bd:#34342f;--cbd:#34342f;--ac:#4cc3a4;--btx:#0e2a23;--neg:#ff8a7a;--gf:#2a8f55;--gt:#4cc38a;--rf:#c0392b;--rt:#ff7a6b}
+html[data-theme="mixed"]{--bg:#1a1a19;--card:#f3f3ed;--tx:#efefea;--mut:#a5a59d;--ctx:#1d1d1b;--cmut:#6b6b66;--ibg:#e8e8e1;--bd:#34342f;--cbd:#d8d8d0;--ac:#2f8f78;--btx:#fff;--neg:#b3382c;--gf:#2a8f55;--gt:#2a8f55;--rf:#c0392b;--rt:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif;padding:12px;padding-bottom:40px;max-width:640px;margin:auto}
+h1{font-size:20px;margin:4px 0 12px}h2{font-size:15px;margin:0 0 8px;color:var(--mut);font-weight:600}
+.card{background:var(--card);color:var(--ctx);border:1px solid var(--cbd);border-radius:12px;padding:12px;margin-bottom:12px}
+.card .mut,.card h2,.card .lbl,.card summary,.card button.x{color:var(--cmut)}
+.card button.g{background:var(--cmut)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0}
+.big{font-size:22px;font-weight:700}.pos{color:var(--ac)}.neg{color:var(--neg)}.mut{color:var(--mut);font-size:13px}
+input,select,button{font:inherit;padding:9px;border-radius:8px;border:1px solid var(--cbd);background:var(--ibg);color:var(--ctx);min-width:0;width:100%}
+button{background:var(--ac);color:var(--btx);border:0;font-weight:600}
+button:disabled{opacity:.6}
+button.x{background:none;color:var(--mut);padding:2px 8px;width:auto;border:0}
+button.g{background:var(--mut);color:var(--btx)}
+button.o{background:none;color:var(--ac);border:1px solid var(--ac)}
+button.back{background:none;color:var(--ac);width:auto;padding:4px 0;font-size:16px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.f .w{grid-column:1/-1}
+.lbl{font-size:13px;color:var(--mut);margin-top:10px}
+.ph{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.ph img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--cbd);cursor:pointer}
+.item{display:flex;gap:12px;align-items:center;cursor:pointer}
+.item .th{width:72px;height:72px;border-radius:10px;border:1px solid var(--cbd);object-fit:cover;flex:none;background:var(--ibg);display:flex;align-items:center;justify-content:center;font-size:28px}
+.item .tx{min-width:0;flex:1}.item .nm{font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.ok{background:var(--gf);color:#fff;border:1px solid var(--gf)}
+button.no{background:var(--rf);color:#fff;border:1px solid var(--rf)}
+button.ok.off{background:none;color:var(--gt)}
+button.no.off{background:none;color:var(--rt)}
+.card.dok{border-left:6px solid var(--gf);background:linear-gradient(rgba(42,143,85,.13),rgba(42,143,85,.13)),var(--card)}
+.card.dno{border-left:6px solid var(--rf);background:linear-gradient(rgba(192,57,43,.12),rgba(192,57,43,.12)),var(--card)}
+.seg{display:flex;gap:6px}.seg button{flex:1}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:8px}
+details summary{cursor:pointer;font-weight:600;color:var(--mut)}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px}
+#lb img{max-width:100%;max-height:75vh;border-radius:8px}
+#lb .bar{display:flex;gap:8px;width:100%;max-width:400px}
+#lb button{background:#333;color:#fff}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 12px}.hd h1{margin:0}
+#themes{display:flex;gap:6px}
+#themes button{width:auto;padding:4px 8px;background:none;border:1px solid var(--bd);color:var(--tx);font-size:16px}
+#themes button.on{border-color:var(--ac);background:var(--card)}
+</style></head><body>
+
+<div id="main">
+<div class="hd"><h1>🚗 Общая касса <span class="mut" id="adm"></span></h1><div id="themes"></div></div>
+<div class="card" id="sum"></div>
+
+<button id="openadd" style="margin-bottom:12px">➕ Добавить машину</button>
+<div class="card" id="addcard" style="display:none"><h2>Новая машина</h2>
+<div class="f">
+<input id="cn" class="w" placeholder="Название (напр. Camry 2015)">
+<input id="cb" class="w" type="number" inputmode="decimal" placeholder="Покупка $">
+<input id="cs" class="w" type="number" inputmode="decimal" placeholder="Цена продажи $">
+<div class="w lbl">Оформление</div><div class="w" id="adocs"></div>
+<input id="ce" class="w" type="number" inputmode="decimal" placeholder="Расход на оформление $" style="display:none">
+<div class="w lbl">Фото (можно несколько)</div>
+<input id="cp" class="w" type="file" accept="image/*" multiple>
+<button class="w" id="addc">Добавить</button></div></div>
+
+<h2 style="margin-top:4px">Машины</h2>
+<div id="tabs" class="f" style="margin:0 0 10px"></div>
+<div id="cars"></div>
+
+<p class="mut" id="st">Загрузка…</p>
+<p class="mut" id="me"></p>
+<button id="addhome" class="o" style="display:none;width:auto;padding:8px 14px">📲 На главный экран</button>
+</div>
+
+<div id="carpage" style="display:none"></div>
+<div id="lb"></div>
+
+<script>
+// ===== НАСТРОЙКИ =====
+const SB_URL="https://wamufrtihqyaevmsppwj.supabase.co";
+const SB_KEY="sb_publishable_LtuAAuwoBjz1WicDECQ8cQ_YDT5UxuT";
+// Telegram ID администраторов (числа через запятую). Пока список пуст, администраторами считаются все.
+const ADMIN_IDS=[];
+const DEP=22000,N=3,BANK=DEP*N;
+const BUCKET="car-photos";
+// =====================
+const tg=window.Telegram&&Telegram.WebApp;
+if(tg){try{tg.ready();tg.expand()}catch(e){}}
+const tgUser=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
+const myId=tgUser?tgUser.id:null;
+const admin=ADMIN_IDS.length===0||(myId!==null&&ADMIN_IDS.includes(myId));
+let cars=[],exps=[],editing=null,lastSig="",view=null,sumOpen=false,tab="stock";
+const $=id=>document.getElementById(id);
+const THEMES=[["light","☀️","Светлая"],["dark","🌙","Тёмная"],["mixed","🌗","Тёмная со светлыми карточками"]];
+function setTheme(t,save){
+  document.documentElement.setAttribute("data-theme",t);
+  if(save){try{localStorage.setItem("theme",t)}catch(e){}}
+  const bx=$("themes");bx.replaceChildren();
+  THEMES.forEach(([k,ic,nm])=>{const b=document.createElement("button");b.textContent=ic;b.title=nm;b.setAttribute("aria-label",nm);if(k===t)b.className="on";b.onclick=()=>setTheme(k,true);bx.append(b)});
+}
+(function(){let t=null;try{t=localStorage.getItem("theme")}catch(e){}
+  if(!THEMES.some(x=>x[0]===t)){const dark=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.colorScheme==="dark")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);t=dark?"dark":"light"}
+  window.addEventListener("DOMContentLoaded",()=>setTheme(t,false));
+  if(document.readyState!=="loading")setTheme(t,false)})();
+const m=n=>(n<0?"−":"")+"$"+Math.abs(Math.round(n*100)/100).toLocaleString("ru-RU");
+const cls=n=>n<0?"neg":"pos";
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function row(l,v,c){const r=el("div","row");r.append(el("span","",l),el("b",c||"",v));return r}
+function ask(text){return new Promise(res=>{if(tg&&tg.showConfirm){try{tg.showConfirm(text,res);return}catch(e){}}res(confirm(text))})}
+const uid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now()+"-"+Math.random().toString(16).slice(2);
+const myName=()=>{try{return localStorage.getItem("who")||""}catch(e){return""}};
+function saveName(w){try{localStorage.setItem("who",w)}catch(e){}}
+const defName=()=>myName()||(tgUser&&(tgUser.first_name||tgUser.username))||"";
+
+async function api(path,opt={},rep){
+  const h={apikey:SB_KEY,"Content-Type":"application/json",Prefer:rep?"return=representation":"return=minimal",...(opt.headers||{})};
+  const r=await fetch(SB_URL+"/rest/v1/"+path,{...opt,headers:h});
+  if(!r.ok)throw new Error(r.status+" "+(await r.text()).slice(0,150));
+  if(rep||!opt.method||opt.method==="GET")return r.json();
+  return null;
+}
+// ---- фото ----
+const purl=p=>SB_URL+"/storage/v1/object/public/"+BUCKET+"/"+p;
+async function shrink(file){
+  let bmp;
+  try{bmp=await createImageBitmap(file)}catch(e){
+    bmp=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)})}
+  const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight,k=Math.min(1,1280/Math.max(w,h));
+  const cv=document.createElement("canvas");cv.width=Math.round(w*k);cv.height=Math.round(h*k);
+  cv.getContext("2d").drawImage(bmp,0,0,cv.width,cv.height);
+  return new Promise(res=>cv.toBlob(res,"image/jpeg",0.8));
+}
+async function uploadPhotos(files){
+  const out=[];
+  for(const f of files){
+    const b=await shrink(f);if(!b)throw new Error("Не удалось обработать фото");
+    const name=uid()+".jpg";
+    const r=await fetch(SB_URL+"/storage/v1/object/"+BUCKET+"/"+name,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"image/jpeg"},body:b});
+    if(!r.ok)throw new Error("Фото не загрузилось: "+r.status+" "+(await r.text()).slice(0,120));
+    out.push(name)}
+  return out}
+async function delFile(p){try{await fetch(SB_URL+"/storage/v1/object/"+BUCKET+"/"+p,{method:"DELETE",headers:{apikey:SB_KEY}})}catch(e){}}
+async function removePhoto(car,path){
+  await api("cars?id=eq."+car.id,{method:"PATCH",body:JSON.stringify({photos:car.photos.filter(p=>p!==path)})});
+  await delFile(path);
+}
+function lightbox(car,i){
+  const lb=$("lb");lb.replaceChildren();lb.style.display="flex";
+  const ph=car.photos||[];if(!ph.length){lb.style.display="none";return}
+  i=(i+ph.length)%ph.length;
+  const img=el("img");img.src=purl(ph[i]);
+  const bar=el("div","bar");
+  const pv=el("button","","‹"),nx=el("button","","›"),cl=el("button","","Закрыть");
+  pv.onclick=()=>lightbox(car,i-1);nx.onclick=()=>lightbox(car,i+1);cl.onclick=()=>{lb.style.display="none"};
+  bar.append(pv,cl,nx);
+  lb.append(img,el("div","mut",(i+1)+" / "+ph.length),bar);
+  if(admin){const d=el("button","","🗑 Удалить фото");d.onclick=async()=>{if(await ask("Удалить это фото?")){lb.style.display="none";act(()=>removePhoto(car,ph[i]))}};lb.append(d)}
+}
+
+// ---- загрузка данных ----
+async function load(force){
+  try{
+    const [c,e]=await Promise.all([api("cars?select=*&order=ts.asc"),api("expenses?select=*&order=ts.desc")]);
+    const sig=JSON.stringify([c,e]);
+    if(sig===lastSig&&!force)return;
+    const a=document.activeElement;
+    if(!force&&a&&a.closest&&(a.closest("#carpage")||a.closest("#cars")||a.closest("#gen")))return;
+    lastSig=sig;
+    cars=c.map(x=>({...x,buy:Number(x.buy),sell:Number(x.sell)||0,photos:x.photos||[],docs:!!x.docs,plan:Number(x.plan)||0}));
+    exps=e.map(x=>({...x,amount:Number(x.amount)}));
+    $("st").textContent="Данные общие: изменения видят все. Обновлено "+new Date().toLocaleTimeString("ru-RU");
+    render();
+  }catch(err){$("st").textContent="Ошибка связи с базой: "+err.message}
+}
+async function act(fn){try{await fn();await load(true);return true}catch(err){$("st").textContent="Ошибка: "+err.message;alertErr(err.message);return false}}
+function alertErr(t){if(view){const b=$("carpage");const d=el("p","neg","Ошибка: "+t);b.prepend(d);setTimeout(()=>d.remove(),6000)}}
+
+// ---- навигация ----
+function route(){
+  const mt=location.hash.match(/car=([\w-]+)/);
+  view=mt?mt[1]:null;editing=null;render();window.scrollTo(0,0);
+}
+function openCar(id){location.hash="car="+id}
+function back(){if(location.hash)history.back();else{view=null;render()}}
+window.addEventListener("hashchange",route);
+if(tg&&tg.BackButton){try{tg.BackButton.onClick(back)}catch(e){}}
+
+// ---- формы ----
+function docsSeg(val,on){const d=el("div","seg");
+  [[true,"📄 Оформлена"],[false,"⏳ Не оформлена"]].forEach(([v,t])=>{const b=el("button",(v?"ok":"no")+(v===val?"":" off"),t);b.onclick=e=>{e.stopPropagation();if(v!==val)on(v)};d.append(b)});return d}
+const setDocs=(c,v)=>act(()=>api("cars?id=eq."+c.id,{method:"PATCH",body:JSON.stringify({docs:v})}));
+function inp(v,ph,type){const i=el("input");i.placeholder=ph;if(type){i.type=type;i.inputMode="decimal"}i.value=v;return i}
+function btns(save){const s=el("button","","Сохранить"),c=el("button","g","Отмена");s.onclick=save;c.onclick=()=>{editing=null;render()};return[s,c]}
+function carForm(c){
+  const d=el("div","card"),f=el("div","f"),n=inp(c.name,"Название"),b=inp(c.buy,"Покупка $","number"),s=inp(c.sell>0?c.sell:"","Продано за $ (пусто = не продана)","number"),pl=inp(c.plan>0?c.plan:"","Цена продажи $","number");
+  n.className="w";s.className="w";pl.className="w";
+  f.append(n,b,pl,s,...btns(()=>{const nb=parseFloat(b.value);if(!n.value.trim()||!(nb>=0))return;editing=null;act(()=>api("cars?id=eq."+c.id,{method:"PATCH",body:JSON.stringify({name:n.value.trim(),buy:nb,sell:parseFloat(s.value)||0,plan:parseFloat(pl.value)||0})}))}));
+  d.append(el("h2","","Правка машины"),f);return d}
+function expForm(e){
+  const d=el("div","card"),f=el("div","f");
+  const a=inp(e.amount,"Сумма $","number"),w=inp(e.who||"","Кто заплатил"),t=inp(e.note||"","Комментарий");t.className="w";
+  f.append(a,w,t,...btns(()=>{const na=parseFloat(a.value);if(!(na>0))return;editing=null;act(()=>api("expenses?id=eq."+e.id,{method:"PATCH",body:JSON.stringify({amount:na,who:w.value.trim(),note:t.value.trim()})}))}));
+  d.append(el("h2","","Правка расхода"),f);return d}
+function expRow(e){
+  if(editing&&editing.t==="e"&&editing.id===e.id)return expForm(e);
+  const r=el("div","row"),l=el("div");
+  l.append(el("div","",m(e.amount)+" · "+(e.note||"—")),el("div","mut",(e.who||"?")+" · "+new Date(e.ts).toLocaleDateString("ru-RU")));
+  r.append(l);
+  if(admin){
+    const p=el("button","x","✎");p.onclick=()=>{editing={t:"e",id:e.id};render()};
+    const b=el("button","x","✕");b.onclick=async()=>{if(await ask("Удалить расход "+m(e.amount)+"?"))act(()=>api("expenses?id=eq."+e.id,{method:"DELETE"}))};
+    const g=el("span");g.style.display="flex";g.append(p,b);r.append(g)}
+  return r}
+
+// ---- расчёты ----
+function calc(){
+  const per={};cars.forEach(c=>per[c.id]={c,ex:0});
+  let gen=0,sales=0,buys=0,real=0,stock=0;
+  exps.forEach(e=>{if(e.car&&per[e.car])per[e.car].ex+=e.amount;else gen+=e.amount});
+  const allEx=exps.reduce((s,e)=>s+e.amount,0);
+  Object.values(per).forEach(p=>{buys+=p.c.buy;if(p.c.sell>0){sales+=p.c.sell;real+=p.c.sell-p.c.buy-p.ex}else stock+=p.c.buy+p.ex});
+  return{per,gen,stock,allEx,net:real-gen,cash:BANK-buys-allEx+sales}}
+
+// ---- экраны ----
+function render(){
+  const c=view&&cars.find(x=>x.id===view);
+  const showCar=!!c;
+  $("main").style.display=showCar?"none":"";
+  $("carpage").style.display=showCar?"":"none";
+  if(tg&&tg.BackButton){try{showCar?tg.BackButton.show():tg.BackButton.hide()}catch(e){}}
+  if(showCar)renderCar(c);else renderMain();
+}
+function renderMain(){
+  const {per,stock,allEx,net,cash}=calc();
+  $("adm").textContent=admin&&ADMIN_IDS.length?"· администратор":"";
+  const hd=el("h2","",(sumOpen?"Итог ▴":"Итог ▾"));hd.style.cssText="cursor:pointer;margin:0;font-size:16px";
+  hd.onclick=()=>{sumOpen=!sumOpen;render()};
+  const sm=[hd];
+  if(sumOpen){hd.style.marginBottom="8px";
+   sm.push(row("Банк (3 × "+m(DEP)+")",m(BANK)),
+   row("Свободных денег в кассе",m(cash),cls(cash)),
+   row("Машин в наличии",String(cars.filter(c=>!(c.sell>0)).length)),
+   row("Чистая прибыль (по проданным)",m(net),"big "+cls(net)),
+   row("Доля каждого (÷3)",m(net/N),"big "+cls(net)),
+   row("Каждому к выплате (вклад + доля)",m(DEP+net/N)))}
+  $("sum").replaceChildren(...sm);
+  const box=$("cars");box.replaceChildren();
+  const nStock=cars.filter(c=>!(c.sell>0)).length,nSold=cars.length-nStock;
+  const tb=$("tabs");tb.replaceChildren();
+  [["stock","В наличии ("+nStock+")"],["sold","Проданные ("+nSold+")"]].forEach(([k,t])=>{
+    const b=el("button",tab===k?"":"o",t);b.onclick=()=>{tab=k;render()};tb.append(b)});
+  const shown=Object.values(per).filter(p=>tab==="sold"?p.c.sell>0:!(p.c.sell>0));
+  if(!shown.length)box.append(el("div","mut",tab==="sold"?"Проданных машин пока нет":"Нет машин в наличии"));
+  shown.slice().reverse().forEach(({c,ex})=>{
+    const d=el("div","card item "+(c.docs?"dok":"dno"));
+    let th;
+    if(c.photos.length){th=el("img","th");th.loading="lazy";th.src=purl(c.photos[0])}else th=el("div","th","🚗");
+    const tx=el("div","tx");
+    tx.append(el("div","nm",c.name));
+    tx.append(el("div","mut","Покупка "+m(c.buy)+" · Расходы "+m(ex)));
+    if(c.sell>0){const pr=c.sell-c.buy-ex;const s=el("div","mut","Продана "+m(c.sell)+" · прибыль ");s.append(el("b",cls(pr),m(pr)));tx.append(s)}
+    else tx.append(el("div","mut","В наличии · себестоимость "+m(c.buy+ex)+(c.plan>0?" · цена продажи "+m(c.plan):"")));
+    const dp=el("button",c.docs?"ok":"no",c.docs?"📄 Оформлена":"⏳ Не оформлена");
+    dp.style.cssText="width:auto;padding:2px 10px;font-size:13px;margin-top:4px";
+    dp.onclick=e=>{e.stopPropagation();setDocs(c,!c.docs)};
+    tx.append(dp);
+    d.append(th,tx,el("span","mut","›"));
+    d.onclick=()=>openCar(c.id);
+    box.append(d)});
+}
+function renderCar(c){
+  const pg=$("carpage");pg.replaceChildren();
+  const ex=exps.filter(e=>e.car===c.id),sumEx=ex.reduce((s,e)=>s+e.amount,0);
+  const top=el("div","sw");
+  const bk=el("button","back","← Назад");bk.onclick=back;top.append(bk);
+  if(admin){
+    const p=el("button","x","✎");p.onclick=()=>{editing={t:"c",id:c.id};render()};
+    const b=el("button","x","✕ Удалить");b.onclick=async()=>{if(await ask("Удалить машину «"+c.name+"» вместе с расходами?"))act(async()=>{
+      for(const e of ex)await api("expenses?id=eq."+e.id,{method:"DELETE"});
+      await api("cars?id=eq."+c.id,{method:"DELETE"});for(const ph of c.photos)await delFile(ph);back()})};
+    const g=el("span");g.style.display="flex";g.append(p,b);top.append(g)}
+  pg.append(top);
+  const h=el("h1","",c.name);h.style.marginTop="8px";pg.append(h);
+
+  if(editing&&editing.t==="c"&&editing.id===c.id)pg.append(carForm(c));
+
+  // фото
+  const pc=el("div","card");
+  if(c.photos.length){const ph=el("div","ph");c.photos.forEach((p,i)=>{const im=el("img");im.loading="lazy";im.src=purl(p);im.onclick=()=>lightbox(c,i);ph.append(im)});pc.append(ph)}
+  else pc.append(el("div","mut","Фото пока нет"));
+  const fi=el("input");fi.type="file";fi.accept="image/*";fi.multiple=true;fi.style.display="none";
+  const fb=el("button","o","📷 Добавить фото");fb.style.marginTop="8px";
+  fb.onclick=()=>fi.click();
+  fi.onchange=()=>{const files=[...fi.files].slice(0,10);if(!files.length)return;fb.disabled=true;fb.textContent="Загрузка…";
+    act(async()=>{const np=await uploadPhotos(files);await api("cars?id=eq."+c.id,{method:"PATCH",body:JSON.stringify({photos:[...c.photos,...np]})})}).finally(()=>{fb.disabled=false;fb.textContent="📷 Добавить фото"})};
+  pc.append(fb,fi);pg.append(pc);
+
+  // итоги по машине
+  const sc=el("div","card "+(c.docs?"dok":"dno"));
+  const dg=docsSeg(c.docs,v=>setDocs(c,v));dg.style.marginBottom="8px";
+  sc.append(el("div","mut","Оформление"),dg);
+  sc.append(row("Покупка",m(c.buy)),row("Расходы",m(sumEx)),row("Себестоимость",m(c.buy+sumEx)));
+  if(c.sell>0){const pr=c.sell-c.buy-sumEx;sc.append(row("Продажа",m(c.sell)),row("Прибыль по машине",m(pr),"big "+cls(pr)),row("На каждого (÷3)",m(pr/N),cls(pr)));
+    if(admin){const rb=el("button","o","↩ Вернуть в наличие");rb.style.marginTop="8px";rb.onclick=async()=>{if(await ask("Вернуть машину в наличие? Цена продажи будет удалена."))act(()=>api("cars?id=eq."+c.id,{method:"PATCH",body:JSON.stringify({sell:0})})).then(ok=>{if(ok){tab="stock";back()}})};sc.append(rb)}}
+  else{
+    const i=inp(c.plan>0?c.plan:"","Цена продажи $","number"),k=el("button","","✅ Продано");
+    k.onclick=async()=>{const x=parseFloat(i.value);if(!(x>0))return;k.disabled=true;
+      if(await act(()=>api("cars?id=eq."+c.id,{method:"PATCH",body:JSON.stringify({sell:x})}))){tab="sold";back()}else k.disabled=false};
+    const f=el("div","f");f.append(i,k);sc.append(el("div","mut","Цена продажи"),f)}
+  pg.append(sc);
+
+  // новый расход по этой машине
+  const ac=el("div","card");ac.append(el("h2","","Добавить расход по этой машине"));
+  const f=el("div","f"),a=inp("","Сумма $","number"),w=inp(defName(),"Кто заплатил"),t=inp("","На что (ремонт, доставка…)");t.className="w";
+  const ab=el("button","w","Добавить расход");
+  ab.onclick=()=>{const v=parseFloat(a.value);if(!(v>0))return;saveName(w.value.trim());
+    act(()=>api("expenses",{method:"POST",body:JSON.stringify({car:c.id,amount:v,who:w.value.trim(),note:t.value.trim()})}))};
+  f.append(a,w,t,ab);ac.append(f);pg.append(ac);
+
+  // расходы по этой машине
+  const lc=el("div","card");lc.append(el("h2","","Расходы по машине"));
+  if(!ex.length)lc.append(el("div","mut","Пока нет расходов"));
+  ex.forEach(e=>lc.append(expRow(e)));
+  pg.append(lc);
+}
+
+// ---- добавление машины и общих расходов ----
+$("me").textContent=myId?"Ваш Telegram ID: "+myId:"";
+$("addc").onclick=async()=>{
+  const n=$("cn").value.trim(),b=parseFloat($("cb").value),s=0,plan=parseFloat($("cs").value)||0,ex=newDocs?(parseFloat($("ce").value)||0):0;
+  if(!n||!(b>=0)){$("st").textContent="Укажите название и цену покупки";return}
+  const btn=$("addc");btn.disabled=true;btn.textContent="Сохраняю…";
+  try{
+    const photos=await uploadPhotos([...$("cp").files].slice(0,10));
+    const r=await api("cars",{method:"POST",body:JSON.stringify({name:n,buy:b,sell:s,plan,photos,docs:newDocs})},true);
+    if(ex>0)await api("expenses",{method:"POST",body:JSON.stringify({car:r[0].id,amount:ex,who:defName(),note:"Оформление"})});
+    $("cn").value=$("cb").value=$("cs").value=$("ce").value=$("cp").value="";
+    tab="stock";newDocs=false;$("addcard").style.display="none";$("openadd").textContent="➕ Добавить машину";
+    await load(true);
+  }catch(err){$("st").textContent="Ошибка: "+err.message}
+  finally{btn.disabled=false;btn.textContent="Добавить"}
+};
+
+let newDocs=false;
+function drawAdocs(){const b=$("adocs");b.replaceChildren(docsSeg(newDocs,v=>{newDocs=v;drawAdocs()}));$("ce").style.display=newDocs?"":"none"}
+$("openadd").onclick=()=>{const c=$("addcard"),open=c.style.display==="none";
+  c.style.display=open?"":"none";$("openadd").textContent=open?"✖ Закрыть":"➕ Добавить машину";
+  if(open){drawAdocs();c.scrollIntoView({behavior:"smooth",block:"start"})}};
+(function(){
+  if(!tg||typeof tg.addToHomeScreen!=="function")return;
+  const b=$("addhome");
+  const show=st=>{b.style.display=(st==="added"||st==="unsupported")?"none":""};
+  try{if(typeof tg.checkHomeScreenStatus==="function")tg.checkHomeScreenStatus(show);else show("unknown")}catch(e){show("unknown")}
+  try{tg.onEvent&&tg.onEvent("homeScreenAdded",()=>{b.style.display="none"})}catch(e){}
+  b.onclick=()=>{try{tg.addToHomeScreen()}catch(e){$("st").textContent="Не удалось: "+e.message}};
+})();
+route();load(true);setInterval(()=>load(false),5000);
+</script></body></html>
